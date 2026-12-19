@@ -1,9 +1,25 @@
 // Pembuat perintah ExifTool manual yang disesuaikan dengan file yang sedang dibuka.
 
-/** Kutip nama berkas untuk shell (aman untuk spasi & karakter khusus umum). */
+// Karakter kontrol (termasuk baris baru) bisa memecah perintah saat ditempel ke terminal.
+const CONTROL = /[\u0000-\u001f\u007f-\u009f\u2028\u2029]/g;
+
+/** Kutip nama berkas untuk shell. */
 export function quoteFile(name) {
-  if (/^[\w.\-]+$/.test(name)) return name;
-  return `"${name.replace(/(["\\$`])/g, '\\$1')}"`;
+  const clean = String(name || 'file').replace(CONTROL, '');
+  if (/^[\w.\-]+$/.test(clean)) return clean;
+  // Kutip tunggal: tidak ada ekspansi $, `, \, ! di dalamnya (bash/zsh). ' ditulis sebagai '\''.
+  if (/[$`\\!"]/.test(clean)) return `'${clean.replace(/'/g, "'\\''")}'`;
+  // Kutip ganda untuk spasi dll.; bentuk ini juga berlaku di cmd/PowerShell Windows.
+  return `"${clean}"`;
+}
+
+/**
+ * Argumen berkas untuk perintah ExifTool. Nama yang diawali "-" didahului "--" (akhir opsi),
+ * supaya tidak ditafsirkan sebagai opsi ExifTool.
+ */
+export function fileArg(name) {
+  const clean = String(name || 'file').replace(CONTROL, '');
+  return `${clean.startsWith('-') ? '-- ' : ''}${quoteFile(clean)}`;
 }
 
 /**
@@ -11,7 +27,7 @@ export function quoteFile(name) {
  * `ctx` = { name, kind } dengan kind dari fileKind().
  */
 export function buildCommands({ name, kind, hasGps }) {
-  const F = quoteFile(name || 'file.jpg');
+  const F = fileArg(name || 'file.jpg');
   const isPhoto = kind === 'image' || kind === 'video';
   const guessExt = (/\.([A-Za-z0-9]+)$/.exec(name || '')?.[1] || 'jpg').toLowerCase();
 
@@ -95,5 +111,5 @@ export function buildCommands({ name, kind, hasGps }) {
 
 /** Perintah setara dengan yang dijalankan halaman ini. */
 export function pageCommand(name) {
-  return `exiftool -a -G1 -s ${quoteFile(name || 'file')}`;
+  return `exiftool -a -G1 -s ${fileArg(name || 'file')}`;
 }

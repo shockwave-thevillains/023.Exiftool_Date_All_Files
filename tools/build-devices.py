@@ -27,6 +27,11 @@ def main(path):
     raw = open(path, 'rb').read()
     text = raw.decode('utf-16') if raw[:2] in (b'\xff\xfe', b'\xfe\xff') else raw.decode('utf-8-sig')
     rows = list(csv.DictReader(io.StringIO(text)))
+    need = {'Retail Branding', 'Marketing Name', 'Device', 'Model'}
+    if not rows or not need.issubset(rows[0].keys()):
+        sys.exit(f'Format CSV tidak dikenali; kolom yang dibutuhkan: {sorted(need)}')
+    if len(rows) < 10000:
+        sys.exit(f'Hanya {len(rows)} baris; daftar Google Play biasanya >50.000. Unduhan mungkin tidak lengkap.')
     brand_words = {r['Retail Branding'].strip().lower() for r in rows if r['Retail Branding'].strip()}
     brand_words |= {'redmi', 'poco', 'realme', 'oneplus', 'honor', 'iqoo'}
 

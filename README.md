@@ -38,10 +38,16 @@ python3 tools/build-devices.py supported_devices.csv
 
 ## Kata sandi
 
-Gerbang kata sandi bersifat **sisi klien** (hardcoded di `assets/js/config.js` sebagai hash SHA-256).
-Ini cukup sebagai penghalang ringan, tetapi bukan pengamanan sungguhan: siapa pun yang membuka kode sumber
-bisa melewatinya, dan 10 digit angka mudah ditebak lewat brute force. Untuk perlindungan nyata, pasang
-autentikasi di sisi server (mis. Cloudflare Access, Netlify/Vercel password protection).
+Gerbang kata sandi bersifat **sisi klien** (hardcoded di `assets/js/config.js` sebagai hash SHA-256 tanpa salt).
+Ini hanya penghalang tampilan ringan, bukan pengamanan sungguhan:
+
+- Gerbang bisa dilewati lewat DevTools, misalnya dengan mengisi `sessionStorage`.
+- Hash tanpa salt bisa ditebak offline dengan daftar kata umum.
+- Repo ini publik, jadi siapa pun bisa menyalin kode dan menjalankannya sendiri tanpa kata sandi.
+
+Situs ini tidak menyimpan data rahasia, karena file pengguna hanya diproses di browser masing-masing, jadi
+risikonya terbatas. Untuk akses yang benar-benar terkunci, pasang autentikasi di sisi server (mis. Cloudflare
+Access atau password protection di Netlify/Vercel) dan jadikan repo privat.
 
 Mengganti kata sandi:
 
@@ -50,6 +56,20 @@ printf '%s' 'KATA_SANDI_BARU' | sha256sum
 ```
 
 lalu tempel hasilnya ke `PASSWORD_SHA256` di `assets/js/config.js`.
+
+## Keamanan
+
+- **Pemrosesan lokal.** File dibaca di memori browser dan tidak pernah dikirim ke server.
+- **Content-Security-Policy** (meta di `index.html`). Halaman hanya boleh memuat skrip, gaya, dan data dari situsnya sendiri (`connect-src 'self'`), dan tidak ada skrip inline. Jadi meski ada celah XSS, data tidak bisa dikirim ke server lain. `'wasm-unsafe-eval'` diperlukan untuk menjalankan WebAssembly. `Referrer-Policy: no-referrer` ikut dipasang.
+- **Metadata tidak dipercaya.** Semua nilai metadata dirender sebagai teks (`textContent`), tidak pernah sebagai HTML.
+- **Ekspor CSV.** Sel yang diawali `=`, `+`, `-`, `@`, tab, atau CR diberi awalan `'` agar tidak dijalankan sebagai formula di Excel/LibreOffice. Angka murni, misalnya koordinat negatif, dikecualikan.
+- **Perintah ExifTool yang disalin:**
+  - Karakter kontrol dibuang dari nama file.
+  - Nama yang berisi `$`, `` ` ``, `\`, `!`, atau `"` dikutip tunggal.
+  - Nama yang diawali `-` didahului `--` (akhir opsi), supaya tidak dibaca sebagai opsi ExifTool.
+- **Build yang bisa diulang.**
+  - `tools/build-vendor.sh` mem-pin versi paket npm dan menolak tarball ExifTool yang SHA-256-nya tidak cocok.
+  - Zip ExifTool dibangun dengan stempel waktu tetap, jadi hasilnya identik byte-per-byte.
 
 ## Struktur
 

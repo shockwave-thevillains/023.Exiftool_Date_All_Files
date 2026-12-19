@@ -65,7 +65,7 @@ export async function copyText(text) {
     await navigator.clipboard.writeText(text);
     return true;
   } catch {
-    const ta = el('textarea', { style: 'position:fixed;opacity:0' });
+    const ta = el('textarea', { class: 'clip-helper', 'aria-hidden': 'true' });
     ta.value = text;
     document.body.append(ta);
     ta.select();
