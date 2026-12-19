@@ -3,9 +3,14 @@
 // Karakter kontrol (termasuk baris baru) bisa memecah perintah saat ditempel ke terminal.
 const CONTROL = /[\u0000-\u001f\u007f-\u009f\u2028\u2029]/g;
 
+/** Buang karakter kontrol; fallback "file" bila hasilnya kosong. */
+function sanitize(name) {
+  return String(name ?? '').replace(CONTROL, '') || 'file';
+}
+
 /** Kutip nama berkas untuk shell. */
 export function quoteFile(name) {
-  const clean = String(name || 'file').replace(CONTROL, '');
+  const clean = sanitize(name);
   if (/^[\w.\-]+$/.test(clean)) return clean;
   // Kutip tunggal: tidak ada ekspansi $, `, \, ! di dalamnya (bash/zsh). ' ditulis sebagai '\''.
   if (/[$`\\!"]/.test(clean)) return `'${clean.replace(/'/g, "'\\''")}'`;
@@ -15,11 +20,13 @@ export function quoteFile(name) {
 
 /**
  * Argumen berkas untuk perintah ExifTool. Nama yang diawali "-" didahului "--" (akhir opsi),
- * supaya tidak ditafsirkan sebagai opsi ExifTool.
+ * supaya tidak ditafsirkan sebagai opsi ExifTool. Awalan "@" ikut diberi "--" sebagai
+ * pengaman: ExifTool 13.68 membaca argfile hanya lewat "-@ FILE", tetapi banyak alat lain
+ * memperlakukan "@file" sebagai argfile.
  */
 export function fileArg(name) {
-  const clean = String(name || 'file').replace(CONTROL, '');
-  return `${clean.startsWith('-') ? '-- ' : ''}${quoteFile(clean)}`;
+  const clean = sanitize(name);
+  return `${/^[-@]/.test(clean) ? '-- ' : ''}${quoteFile(clean)}`;
 }
 
 /**

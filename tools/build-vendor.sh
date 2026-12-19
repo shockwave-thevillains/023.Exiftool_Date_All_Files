@@ -9,6 +9,7 @@
 #   - Setelah selesai, ubah EXIFTOOL_VERSION di assets/js/engine.js ke versi yang sama.
 set -euo pipefail
 VER="${1:?versi ExifTool, mis. 13.68}"
+[[ "$VER" =~ ^[0-9]+(\.[0-9]+)+$ ]] || { echo "Versi tidak valid: '$VER' (contoh: 13.68)"; exit 1; }
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 TARBALL="$PWD/Image-ExifTool-$VER.tar.gz"
 [ -f "$TARBALL" ] || { echo "Tidak ada $TARBALL"; exit 1; }
@@ -23,6 +24,7 @@ declare -A KNOWN_SHA256=(
   [13.68]=5924f8d1c12f1ac2327eaa0fc59516506d3ae14fdaf5e691b025a0946c2453ef
 )
 EXPECTED="${EXIFTOOL_SHA256:-${KNOWN_SHA256[$VER]:-}}"
+EXPECTED="${EXPECTED,,}"   # sha256sum menulis heksadesimal huruf kecil
 [ -n "$EXPECTED" ] || { echo "SHA-256 untuk ExifTool $VER belum diketahui. Set EXIFTOOL_SHA256 (lihat https://exiftool.org/checksums.txt)."; exit 1; }
 ACTUAL="$(sha256sum "$TARBALL" | cut -d' ' -f1)"
 if [ "$ACTUAL" != "$EXPECTED" ]; then

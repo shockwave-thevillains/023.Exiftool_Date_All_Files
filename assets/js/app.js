@@ -173,9 +173,10 @@ function clearAll() {
 }
 
 // ================================================================ ekspor
-// Cegah CSV/formula injection: sel yang diawali = + - @ tab atau CR bisa dijalankan sebagai
-// formula oleh Excel/LibreOffice. Sel seperti itu diberi awalan ' (angka murni dikecualikan).
-const FORMULA_START = /^[=+\-@\t\r]/;
+// Cegah CSV/formula injection: sel yang diawali = + - @ (juga setelah spasi di depan), tab,
+// CR, atau LF bisa dijalankan sebagai formula oleh Excel/LibreOffice. Sel seperti itu diberi
+// awalan ' (angka murni dikecualikan).
+const FORMULA_START = /^(?:[\t\r\n]|\s*[=+\-@])/;
 const PLAIN_NUMBER = /^[+-]?\d+(\.\d+)?$/;
 function csvCell(v) {
   let s = String(v ?? '');
