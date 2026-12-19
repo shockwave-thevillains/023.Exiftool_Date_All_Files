@@ -2,6 +2,7 @@ import { PASSWORD_SHA256, SESSION_KEY } from './config.js';
 import { sha256Hex } from './sha256.js';
 import { el, icon, fmtBytes, copyText, download } from './dom.js';
 import * as engine from './engine.js';
+import { prepareLookup } from './devices.js';
 import { normalizeTags, analyze, formatDate, summaryText } from './analyze.js';
 import { buildCommands, pageCommand, quoteFile } from './commands.js';
 
@@ -138,7 +139,10 @@ async function processEntry(entry) {
     } else {
       entry.json = res.json;
       entry.tags = normalizeTags(res.json);
-      entry.analysis = analyze(entry.name, entry.tags, res.zip);
+      const make = res.json['IFD0:Make'] || res.json['Keys:Make'] || res.json['QuickTime:Make'] || '';
+      const model = res.json['IFD0:Model'] || res.json['Keys:Model'] || res.json['QuickTime:Model'] || '';
+      const lookupDevice = await prepareLookup(String(make), String(model));
+      entry.analysis = analyze(entry.name, entry.tags, res.zip, { lookupDevice });
       entry.status = 'done';
     }
   } catch (e) {

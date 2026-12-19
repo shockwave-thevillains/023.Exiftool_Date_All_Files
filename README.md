@@ -21,6 +21,21 @@ python3 -m http.server 8000
 
 Untuk publik: GitHub Pages (Settings → Pages → Deploy from branch → `/ (root)`), Netlify, Vercel, dsb.
 
+## Nama perangkat (HP Android)
+
+Banyak HP Android menulis **kode model**, bukan nama pasar, di metadata foto. Contohnya `SM-S918B` (Samsung), `CPH2591` (OPPO), `RMX3830` (realme), `V2318` (vivo), dan `23129RAA4G` (Redmi). Kode ini diterjemahkan memakai [daftar resmi perangkat Google Play](https://storage.googleapis.com/play_public/supported_devices.csv) yang disimpan di `vendor/android-devices.json` (~1,1 MB, ~250 KB setelah gzip). Daftar baru diunduh saat ada foto yang membutuhkannya.
+
+- Kode dicocokkan bersama tag `Make`, termasuk sub-merek: Xiaomi/Redmi/POCO, OPPO/realme/OnePlus, vivo/iQOO, HUAWEI/HONOR. Kalau mereknya tidak cocok, nama tidak ditebak dan kode mentahnya yang ditampilkan.
+- Apple (iPhone) dan Google Pixel sudah menulis nama pasarnya langsung, jadi tidak perlu diterjemahkan.
+- HUAWEI keluaran baru tanpa Google Play (mis. `ELS-NX9`) tidak ada di daftar, jadi tetap tampil sebagai kode.
+
+Memperbarui daftar:
+
+```bash
+curl -o supported_devices.csv https://storage.googleapis.com/play_public/supported_devices.csv
+python3 tools/build-devices.py supported_devices.csv
+```
+
 ## Kata sandi
 
 Gerbang kata sandi bersifat **sisi klien** (hardcoded di `assets/js/config.js` sebagai hash SHA-256).
