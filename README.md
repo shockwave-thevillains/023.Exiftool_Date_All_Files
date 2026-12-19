@@ -75,7 +75,9 @@ lalu tempel hasilnya ke `PASSWORD_SHA256` di `assets/js/config.js`.
 
 ```
 index.html              halaman (gerbang sandi + aplikasi)
-assets/style.css        gaya (putih minimalis; merah/kuning/hijau)
+assets/style.css        gaya (soft neo-brutalism: garis tinta, bayangan keras, aksen lime + merah/kuning/hijau)
+assets/img/detective.svg ilustrasi detektif (SVG buatan sendiri, beranimasi ringan)
+assets/fonts/           Bricolage Grotesque & Plus Jakarta Sans (woff2, di-host sendiri; lisensi OFL.txt)
 assets/js/app.js        UI
 assets/js/engine.js     ExifTool WASM + pembaca ZIP/Office + antrean
 assets/js/analyze.js    tanggal, perangkat, lokasi, laporan privasi
@@ -97,4 +99,4 @@ tools/build-vendor.sh   membangun ulang isi vendor/
    Script ini membangun ulang `vendor/exiftool.bundle.js` dan `vendor/zeroperl.wasm`, lalu membuat `vendor/exiftool-<versi>.zip`. Di dalam zip, dua baris penanganan sinyal (`$SIG{INT}`, `$SIG{CONT}`) dihapus karena WebAssembly tidak punya sinyal proses. Folder `Lang/`, `TagNames.pod`, dan `Geolocation.dat` juga tidak ikut, karena tidak dipakai untuk membaca metadata.
 3. Ubah `EXIFTOOL_VERSION` di `assets/js/engine.js`, lalu hapus zip versi lama.
 
-Lisensi: ExifTool (Perl Artistic / GPL), zeroperl (Apache-2.0), fflate (MIT).
+Lisensi: ExifTool (Perl Artistic / GPL), zeroperl (Apache-2.0), fflate (MIT), font Bricolage Grotesque & Plus Jakarta Sans (SIL OFL 1.1).
