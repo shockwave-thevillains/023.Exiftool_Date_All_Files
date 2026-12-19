@@ -138,33 +138,19 @@ function collectDates(tags) {
 }
 
 // ---------------------------------------------------------------- perangkat
-// Kode model Samsung → nama pasar (awalan 7 karakter, mis. "SM-S918").
-const SAMSUNG = {
-  'SM-S938': 'Galaxy S25 Ultra', 'SM-S936': 'Galaxy S25+', 'SM-S931': 'Galaxy S25',
-  'SM-S928': 'Galaxy S24 Ultra', 'SM-S926': 'Galaxy S24+', 'SM-S921': 'Galaxy S24',
-  'SM-S918': 'Galaxy S23 Ultra', 'SM-S916': 'Galaxy S23+', 'SM-S911': 'Galaxy S23',
-  'SM-S908': 'Galaxy S22 Ultra', 'SM-S906': 'Galaxy S22+', 'SM-S901': 'Galaxy S22',
-  'SM-G998': 'Galaxy S21 Ultra', 'SM-G996': 'Galaxy S21+', 'SM-G991': 'Galaxy S21',
-  'SM-G988': 'Galaxy S20 Ultra', 'SM-G986': 'Galaxy S20+', 'SM-G985': 'Galaxy S20+', 'SM-G981': 'Galaxy S20', 'SM-G980': 'Galaxy S20',
-  'SM-G975': 'Galaxy S10+', 'SM-G973': 'Galaxy S10', 'SM-G970': 'Galaxy S10e',
-  'SM-A566': 'Galaxy A56', 'SM-A556': 'Galaxy A55', 'SM-A546': 'Galaxy A54', 'SM-A536': 'Galaxy A53', 'SM-A526': 'Galaxy A52', 'SM-A346': 'Galaxy A34',
-  'SM-F956': 'Galaxy Z Fold6', 'SM-F741': 'Galaxy Z Flip6', 'SM-F946': 'Galaxy Z Fold5', 'SM-F731': 'Galaxy Z Flip5',
-  'SM-F936': 'Galaxy Z Fold4', 'SM-F721': 'Galaxy Z Flip4',
-};
-
 const titleCase = (s) => (s === s.toLowerCase() ? s.replace(/\b[a-z]/g, (c) => c.toUpperCase()) : s);
 
-function describeDevice(find) {
+function describeDevice(find, lookup) {
   const make = find(['IFD0:Make', 'Make', 'Keys:Make', 'QuickTime:Make', 'XMP-tiff:Make']);
   const model = find(['IFD0:Model', 'Model', 'Keys:Model', 'QuickTime:Model', 'XMP-tiff:Model', 'UserData:Model', 'ItemList:Model']);
   if (!make && !model) return null;
   const mk = make ? titleCase(make.value.replace(/\s+(CORPORATION|CORP\.?|CO\.?,? ?LTD\.?|INC\.?)$/i, '').trim()) : '';
-  let md = model ? model.value.trim() : '';
+  const md = model ? model.value.trim() : '';
   let name = md;
   let code = '';
-  const sm = /^SM-[A-Z]\d{3}/i.exec(md);
-  if (sm && SAMSUNG[sm[0].toUpperCase()]) {
-    name = `${mk || 'Samsung'} ${SAMSUNG[sm[0].toUpperCase()]}`;
+  const known = lookup ? lookup(make?.value || '', md) : null; // daftar perangkat Google Play
+  if (known) {
+    name = known.name;
     code = md;
   } else if (mk && !md.toLowerCase().includes(mk.toLowerCase().split(' ')[0])) {
     name = `${mk} ${md}`.trim();
@@ -308,11 +294,11 @@ function cameraLine(find) {
   ]);
 }
 
-export function analyze(name, tags, zip) {
+export function analyze(name, tags, zip, { lookupDevice = null } = {}) {
   const find = makeFinder(tags);
   const sysTag = find('System:FileModifyDate');
   const main = pickMainDate(find, sysTag);
-  const device = describeDevice(find);
+  const device = describeDevice(find, lookupDevice);
   const gps = findGps(find);
   const kind = fileKind(name, find);
 
