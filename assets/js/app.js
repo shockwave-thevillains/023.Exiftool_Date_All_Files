@@ -189,7 +189,7 @@ function exportCsv() {
       a?.gps?.latText || '', a?.gps?.lonText || '', a?.privacy.level || '',
     ].map(csvCell).join(','));
   }
-  download('metacek-hasil.csv', 'text/csv;charset=utf-8', '\ufeff' + lines.join('\r\n'));
+  download('cek-metadata-hasil.csv', 'text/csv;charset=utf-8', '\ufeff' + lines.join('\r\n'));
 }
 
 // ================================================================ render utama

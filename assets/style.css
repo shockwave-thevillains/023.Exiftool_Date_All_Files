@@ -1,4 +1,4 @@
-/* MetaCek — minimalis, latar putih, aksen merah / kuning / hijau */
+/* Cek Metadata — minimalis, latar putih, aksen merah / kuning / hijau */
 :root {
   --bg: #ffffff;
   --soft: #f7f8fa;
@@ -156,9 +156,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .features li { display: flex; gap: 14px; padding: 18px; border: 1px solid var(--line); border-radius: var(--radius); }
 .features strong { display: block; color: var(--ink); margin-bottom: 2px; }
 .features p { color: var(--muted); font-size: 13.5px; }
-.f-ico { flex: none; width: 34px; height: 34px; border-radius: 10px; position: relative; }
-.f-ico::after { content: ""; position: absolute; inset: 10px; border-radius: 50%; background: currentColor; }
-.f-ico.g { background: var(--green-bg); color: var(--green); } .f-ico.r { background: var(--red-bg); color: var(--red); } .f-ico.y { background: var(--yellow-bg); color: var(--yellow); }
+.f-ico { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--line); background: var(--soft); color: var(--ink); }
 
 /* ---------- workspace ---------- */
 .workspace { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 22px; padding: 26px 0 8px; align-items: start; }
