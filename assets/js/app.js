@@ -4,7 +4,7 @@ import { el, icon, fmtBytes, copyText, download } from './dom.js';
 import * as engine from './engine.js';
 import { prepareLookup } from './devices.js';
 import { normalizeTags, analyze, formatDate, summaryText } from './analyze.js';
-import { buildCommands, pageCommand, quoteFile } from './commands.js';
+import { buildCommands, pageCommand, fileArg } from './commands.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 
@@ -173,8 +173,13 @@ function clearAll() {
 }
 
 // ================================================================ ekspor
+// Cegah CSV/formula injection: sel yang diawali = + - @ tab atau CR bisa dijalankan sebagai
+// formula oleh Excel/LibreOffice. Sel seperti itu diberi awalan ' (angka murni dikecualikan).
+const FORMULA_START = /^[=+\-@\t\r]/;
+const PLAIN_NUMBER = /^[+-]?\d+(\.\d+)?$/;
 function csvCell(v) {
-  const s = String(v ?? '');
+  let s = String(v ?? '');
+  if (FORMULA_START.test(s) && !PLAIN_NUMBER.test(s)) s = `'${s}`;
   return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }
 
@@ -406,7 +411,7 @@ function privacyPanel(f) {
       : null,
     el('div', { class: 'card callout-soft' },
       el('div', null, el('strong', null, 'Ingin membersihkannya?'), el('p', null, 'Hapus semua metadata dengan ExifTool sebelum membagikan file.')),
-      copyBtn('Salin perintah', () => `exiftool -all= ${quoteFile(f.name)}`)),
+      copyBtn('Salin perintah', () => `exiftool -all= ${fileArg(f.name)}`)),
   ];
 }
 

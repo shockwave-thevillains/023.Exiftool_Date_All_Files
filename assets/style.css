@@ -41,6 +41,7 @@ h1, h2, h3, h4, p { margin: 0; }
 code { font-family: var(--mono); font-size: .88em; background: var(--soft-2); padding: .1em .4em; border-radius: 6px; }
 a { color: inherit; }
 button { font: inherit; color: inherit; cursor: pointer; }
+.clip-helper { position: fixed; top: 0; left: 0; opacity: 0; pointer-events: none; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .muted { color: var(--muted); }
 .grow { flex: 1; }
