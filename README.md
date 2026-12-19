@@ -1,4 +1,4 @@
-# MetaCek — pembaca metadata semua jenis file
+# Cek Metadata — pembaca metadata semua jenis file
 
 Web statis (HTML + JS, tanpa backend) untuk membaca **tanggal, perangkat, lokasi, dan seluruh metadata** dari
 PDF, Word, Excel, PowerPoint, foto, video, audio, dan ratusan format lain. Tampilannya mengikuti
