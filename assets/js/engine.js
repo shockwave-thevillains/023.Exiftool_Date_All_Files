@@ -1,8 +1,14 @@
 // Engine: menjalankan ExifTool asli (WebAssembly) di browser + pelengkap pembaca ZIP/Office.
 // Semua pemrosesan terjadi di perangkat pengguna; tidak ada file yang dikirim ke server.
-import { parseMetadata, unzipSync, strFromU8 } from '../../vendor/exiftool.bundle.js';
+//
+// Perl berjalan di zeroperl.wasm. Script & modul ExifTool versi terbaru dimuat dari
+// vendor/exiftool-<versi>.zip ke /exiftool dan /lib di sistem berkas virtual. Script ExifTool
+// menaruh /lib paling depan di @INC, jadi modul ini dipakai alih-alih salinan lama bawaan WASM.
+import { MemoryFileSystem, ZeroPerl, unzipSync, strFromU8 } from '../../vendor/exiftool.bundle.js';
 
+export const EXIFTOOL_VERSION = '13.68';
 const WASM_URL = new URL('../../vendor/zeroperl.wasm', import.meta.url);
+const EXIFTOOL_ZIP_URL = new URL(`../../vendor/exiftool-${EXIFTOOL_VERSION}.zip`, import.meta.url);
 const EXIFTOOL_ARGS = ['-json', '-G1', '-a', '-s'];
 
 // ---------------------------------------------------------------- WASM loader
@@ -33,20 +39,59 @@ async function wasmFetch() {
   return new Response(wasmBytes, { headers: { 'content-type': 'application/wasm' } });
 }
 
+async function loadExifToolFiles() {
+  const res = await fetch(EXIFTOOL_ZIP_URL);
+  if (!res.ok) throw new Error(`Gagal memuat modul ExifTool (HTTP ${res.status})`);
+  return unzipSync(new Uint8Array(await res.arrayBuffer()));
+}
+
+// ---------------------------------------------------------------- interpreter Perl
+let perl = null;
+let mfs = null;
+let out = '';
+let err = '';
+let outDec = new TextDecoder();
+let errDec = new TextDecoder();
+const chunk = (dec, d) => (typeof d === 'string' ? d : dec.decode(d, { stream: true }));
+
+/** Menjalankan script ExifTool dengan argumen tertentu. Harus dipanggil berurutan (lewat antrean). */
+async function runExifTool(args) {
+  out = ''; err = '';
+  outDec = new TextDecoder(); errDec = new TextDecoder();
+  await perl.reset();
+  const r = await perl.runFile('/exiftool', args);
+  perl.flush();
+  out += outDec.decode();
+  err += errDec.decode();
+  return {
+    ok: r.success && r.exitCode === 0,
+    out,
+    err: err.trim(),
+    error: r.success ? '' : (perl.getLastError() || ''),
+  };
+}
+
 let readyPromise = null;
-/** Memuat & memanaskan ExifTool. Aman dipanggil berulang. */
+/** Memuat Perl (WASM) + ExifTool dan memanaskannya. Aman dipanggil berulang. */
 export function init(onProgress) {
   if (onProgress) progressCb = onProgress;
   if (!readyPromise) {
     readyPromise = (async () => {
-      const r = await parseMetadata(
-        { name: 'warmup.txt', data: new TextEncoder().encode('warmup') },
-        { args: ['-json'], fetch: wasmFetch },
-      );
-      // r.success bisa false untuk file dummy; yang penting WASM sudah termuat.
-      const version = r.success ? (JSON.parse(r.data)[0]['ExifTool:ExifToolVersion'] ?? JSON.parse(r.data)[0].ExifToolVersion) : null;
-      return { version: version ?? '13.42' };
-    })().catch((e) => { readyPromise = null; throw e; });
+      // Unduh WASM (dengan progres) dan modul ExifTool secara paralel.
+      const [files] = await Promise.all([loadExifToolFiles(), wasmFetch()]);
+      mfs = new MemoryFileSystem({ '/': '' });
+      for (const [name, data] of Object.entries(files)) {
+        if (!name.endsWith('/')) mfs.addFile(`/${name}`, data);
+      }
+      perl = await ZeroPerl.create({
+        fileSystem: mfs,
+        stdout: (d) => { out += chunk(outDec, d); },
+        stderr: (d) => { err += chunk(errDec, d); },
+        fetch: wasmFetch,
+      });
+      const v = await runExifTool(['-ver']);
+      return { version: v.out.trim() || EXIFTOOL_VERSION };
+    })().catch((e) => { readyPromise = null; perl = null; mfs = null; throw e; });
   }
   return readyPromise;
 }
@@ -252,14 +297,22 @@ export function readFile(file) {
   return enqueue(async () => {
     await init();
     const ext = extOf(file.name);
-    const safe = new File([file], ext ? `input.${ext}` : 'input');
-    const r = await parseMetadata(safe, { args: EXIFTOOL_ARGS, fetch: wasmFetch });
-    if (!r.success) {
-      return { json: null, error: String(r.error || 'ExifTool gagal membaca file ini.') };
+    // Nama aman (tanpa spasi/karakter khusus); ekstensi dipertahankan untuk deteksi jenis file.
+    const inPath = ext ? `/input.${ext}` : '/input';
+    mfs.addFile(inPath, file); // File adalah Blob: dibaca bertahap, tidak disalin seluruhnya
+    let r;
+    try {
+      r = await runExifTool([...EXIFTOOL_ARGS, inPath]);
+    } finally {
+      try { mfs.removeFile(inPath); } catch { /* abaikan */ }
+    }
+    if (!r.out.trim()) {
+      return { json: null, error: r.error || r.err || 'ExifTool gagal membaca file ini.' };
     }
     let json;
-    try { json = JSON.parse(r.data)[0]; } catch { return { json: null, error: 'Output ExifTool tidak dapat dibaca.' }; }
+    try { json = JSON.parse(r.out)[0]; } catch { return { json: null, error: 'Output ExifTool tidak dapat dibaca.' }; }
     delete json.SourceFile;
+    if (r.err && !json['ExifTool:Warning']) json['ExifTool:Warning'] = r.err;
 
     // Nilai sistem di WASM tidak bermakna → ganti dengan data asli dari browser.
     for (const k of ['System:Directory', 'System:FileAccessDate', 'System:FileInodeChangeDate', 'System:FilePermissions']) delete json[k];

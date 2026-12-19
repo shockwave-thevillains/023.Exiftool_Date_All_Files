@@ -5,7 +5,7 @@ PDF, Word, Excel, PowerPoint, foto, video, audio, dan ratusan format lain. Tampi
 [exiftool.io/tools/photo-date-taken](https://exiftool.io/tools/photo-date-taken), tetapi menerima file apa saja
 dan banyak file sekaligus.
 
-- **ExifTool asli (13.42)** dijalankan di browser lewat WebAssembly ([`@uswriting/exiftool`](https://github.com/uswriting/exiftool) / zeroperl). File **tidak diunggah**.
+- **ExifTool asli 13.68** (rilis production, 10 Des 2026) dijalankan di browser. Perl berjalan sebagai WebAssembly ([zeroperl](https://github.com/uswriting/zeroperl)), sedangkan script dan modul ExifTool dimuat dari `vendor/exiftool-13.68.zip`. File **tidak diunggah**.
 - **DOCX / XLSX / PPTX / ODT / EPUB**: Perl WASM tidak punya `Archive::Zip`, jadi bagian ini dibaca oleh pembaca ZIP/XML kecil (`fflate`) agar `docProps/core.xml`, `app.xml`, `custom.xml`, `meta.xml`, dan `.opf` tetap terbaca.
 - Tab: **Tanggal** (kartu tanggal + perangkat, lensa, aplikasi, penulis, dst.), **Privasi** (merah/kuning/hijau), **Semua tag** (cari & filter), **Lokasi**, **Perintah ExifTool** (siap salin, sesuai nama file), **JSON**.
 - Ekspor ringkasan semua file ke **CSV**.
@@ -45,16 +45,21 @@ assets/js/app.js        UI
 assets/js/engine.js     ExifTool WASM + pembaca ZIP/Office + antrean
 assets/js/analyze.js    tanggal, perangkat, lokasi, laporan privasi
 assets/js/commands.js   pembuat perintah ExifTool
-vendor/                 exiftool.bundle.js (ExifTool WASM + fflate) dan zeroperl.wasm (~25 MB)
+vendor/                 exiftool.bundle.js (zeroperl + fflate), zeroperl.wasm (Perl, ~25 MB),
+                        exiftool-13.68.zip (script + modul ExifTool, ~3 MB)
+tools/build-vendor.sh   membangun ulang isi vendor/
 ```
 
-Membangun ulang `vendor/exiftool.bundle.js` (opsional):
+## Memperbarui ExifTool
 
-```bash
-npm i @uswriting/exiftool@1.0.9 fflate esbuild
-echo "export { parseMetadata, dispose } from '@uswriting/exiftool'; export { unzipSync, strFromU8 } from 'fflate';" > entry.js
-npx esbuild entry.js --bundle --format=esm --minify --target=es2022 --external:node:* --outfile=vendor/exiftool.bundle.js
-cp node_modules/@6over3/zeroperl-ts/dist/esm/zeroperl.wasm vendor/zeroperl.wasm
-```
+1. Unduh `Image-ExifTool-<versi>.tar.gz` dari [exiftool.org](https://exiftool.org) atau [SourceForge](https://sourceforge.net/projects/exiftool/files/), lalu cocokkan checksum-nya.
+2. Dari folder tempat tarball itu berada, jalankan:
 
-Lisensi: ExifTool (Perl Artistic / GPL), `@uswriting/exiftool` & zeroperl (Apache-2.0), fflate (MIT).
+   ```bash
+   /path/ke/repo/tools/build-vendor.sh 13.68
+   ```
+
+   Script ini membangun ulang `vendor/exiftool.bundle.js` dan `vendor/zeroperl.wasm`, lalu membuat `vendor/exiftool-<versi>.zip`. Di dalam zip, dua baris penanganan sinyal (`$SIG{INT}`, `$SIG{CONT}`) dihapus karena WebAssembly tidak punya sinyal proses. Folder `Lang/`, `TagNames.pod`, dan `Geolocation.dat` juga tidak ikut, karena tidak dipakai untuk membaca metadata.
+3. Ubah `EXIFTOOL_VERSION` di `assets/js/engine.js`, lalu hapus zip versi lama.
+
+Lisensi: ExifTool (Perl Artistic / GPL), zeroperl (Apache-2.0), fflate (MIT).
