@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="color-scheme" content="light">
+  <title>MetaCek — baca metadata semua jenis file</title>
+  <meta name="description" content="Baca tanggal, perangkat, lokasi, dan metadata lain dari PDF, Word, Excel, foto, video, dan ratusan format lain. Diproses di browser.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23fff'/%3E%3Crect x='6' y='6' width='20' height='5' rx='2.5' fill='%23e5484d'/%3E%3Crect x='6' y='13.5' width='20' height='5' rx='2.5' fill='%23f5b50a'/%3E%3Crect x='6' y='21' width='20' height='5' rx='2.5' fill='%2316a34a'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <div class="tricolor" aria-hidden="true"><i></i><i></i><i></i></div>
+
+  <!-- ============ Gerbang kata sandi ============ -->
+  <main id="lock" class="lock">
+    <form id="lock-form" class="lock-card" autocomplete="off" novalidate>
+      <div class="logo-mark big" aria-hidden="true"><i></i><i></i><i></i></div>
+      <h1>MetaCek</h1>
+      <p class="lock-sub">Masukkan kata sandi untuk membuka alat pembaca metadata.</p>
+
+      <label class="field" for="lock-input">
+        <span class="sr-only">Kata sandi</span>
+        <input id="lock-input" class="input lg" type="password" inputmode="numeric" placeholder="Kata sandi" autocomplete="off" spellcheck="false" autofocus>
+        <button id="lock-eye" class="icon-btn" type="button" aria-label="Tampilkan kata sandi"></button>
+      </label>
+      <p id="lock-error" class="form-error" role="alert" hidden>Kata sandi salah. Coba lagi.</p>
+      <button class="btn btn-dark btn-lg block" type="submit">Buka</button>
+
+      <p id="proto-warning" class="callout tone-yellow small" hidden>
+        Halaman dibuka langsung dari file (file://). Jalankan lewat server web agar ExifTool bisa dimuat, mis. <code>python3 -m http.server</code> atau GitHub Pages.
+      </p>
+      <p class="lock-foot">File Anda dibaca langsung di browser — tidak ada yang diunggah.</p>
+    </form>
+  </main>
+
+  <!-- ============ Aplikasi ============ -->
+  <div id="app" hidden>
+    <header class="topbar">
+      <div class="wrap topbar-in">
+        <a class="brand" href="./" aria-label="MetaCek">
+          <span class="logo-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Meta<b>Cek</b></span>
+        </a>
+        <div class="topbar-right">
+          <span id="engine-chip" class="chip-status" data-state="loading" role="status">
+            <span class="dot"></span><span id="engine-text">Memuat ExifTool…</span>
+          </span>
+          <button class="btn btn-sm" type="button" data-action="lock"><span>Kunci</span></button>
+        </div>
+      </div>
+    </header>
+
+    <div class="wrap">
+      <div id="engine-error" class="callout tone-red" hidden>
+        <span class="callout-ico">!</span>
+        <div><span></span> <button class="link engine-retry" type="button">Coba lagi</button></div>
+      </div>
+
+      <!-- Tampilan awal -->
+      <section id="hero" class="hero">
+        <div class="hero-copy">
+          <span class="kicker"><i class="k-r"></i><i class="k-y"></i><i class="k-g"></i> Pembaca metadata</span>
+          <h1>Lihat apa yang sebenarnya tersimpan di file Anda.</h1>
+          <p>Unggah PDF, Word, Excel, foto, video, atau file apa saja. Dapatkan tanggal pembuatan, perangkat yang dipakai, lokasi, dan seluruh metadata lainnya — lengkap dengan perintah ExifTool-nya.</p>
+        </div>
+        <div id="dropzone" class="dropzone"></div>
+        <ul class="features">
+          <li><span class="f-ico g"></span><div><strong>Tanggal &amp; perangkat</strong><p>Kapan file dibuat dan dengan apa — mis. Samsung Galaxy, iPhone, Microsoft Word.</p></div></li>
+          <li><span class="f-ico r"></span><div><strong>Peringatan privasi</strong><p>Deteksi lokasi GPS, nomor seri, nama penulis, dan jejak tersembunyi.</p></div></li>
+          <li><span class="f-ico y"></span><div><strong>Perintah ExifTool</strong><p>Salin perintah siap pakai untuk mengulang hasilnya di terminal.</p></div></li>
+        </ul>
+      </section>
+
+      <!-- Ruang kerja -->
+      <section id="workspace" class="workspace" hidden>
+        <aside class="files card">
+          <div class="files-head">
+            <h2>Berkas <span id="file-count" class="pill">0</span></h2>
+            <div class="files-actions">
+              <button class="btn btn-sm btn-dark" type="button" data-action="pick">Tambah file</button>
+            </div>
+          </div>
+          <ul id="file-list" class="file-list"></ul>
+          <div class="files-foot">
+            <button class="btn btn-sm" type="button" data-action="csv">Ekspor CSV</button>
+            <button class="btn btn-sm btn-danger" type="button" data-action="clear">Hapus semua</button>
+          </div>
+        </aside>
+        <div id="result" class="result"></div>
+      </section>
+
+      <footer class="foot">
+        Diproses di perangkat Anda dengan <a href="https://exiftool.org" target="_blank" rel="noopener noreferrer">ExifTool</a> (WebAssembly) · file tidak diunggah.
+      </footer>
+    </div>
+
+    <input id="file-input" type="file" multiple hidden>
+    <div id="drop-overlay" class="drop-overlay" hidden><div>Lepas file untuk membaca metadatanya</div></div>
+  </div>
+
+  <script type="module" src="assets/js/app.js"></script>
+</body>
+</html>
