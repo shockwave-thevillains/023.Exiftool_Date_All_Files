@@ -5,6 +5,8 @@ import * as engine from './engine.js';
 import { prepareLookup } from './devices.js';
 import { normalizeTags, analyze, formatDate, summaryText } from './analyze.js';
 import { buildCommands, pageCommand, fileArg } from './commands.js';
+import { explainTag } from './tag-help.js';
+import { explainCommand } from './cmd-help.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 
@@ -416,6 +418,23 @@ function privacyPanel(f) {
   ];
 }
 
+// ---------------------------------------------------------------- tombol bantuan "?"
+let helpSeq = 0;
+/** Tombol "?" yang membuka/menutup panel penjelasan. */
+function helpToggle(label, panel, cls = 'q-btn') {
+  const id = `help-${++helpSeq}`;
+  panel.id = id;
+  panel.hidden = true;
+  const b = el('button', { class: cls, type: 'button', 'aria-expanded': 'false', 'aria-controls': id, 'aria-label': label, title: label }, '?');
+  b.addEventListener('click', () => {
+    const open = panel.hidden;
+    panel.hidden = !open;
+    b.setAttribute('aria-expanded', String(open));
+    b.classList.toggle('is-open', open);
+  });
+  return b;
+}
+
 // ---------------------------------------------------------------- tab: semua tag
 const TRUNC = 360;
 
@@ -439,9 +458,14 @@ function tagsPanel(f) {
     body.replaceChildren(...(rows.length ? rows.map((t) => {
       const long = t.value.length > TRUNC;
       const val = el('div', { class: 'tg-v' }, long ? t.value.slice(0, TRUNC) + '…' : (t.value || '—'));
+      const info = explainTag(t.group, t.name);
+      const help = el('div', { class: 'tg-help' },
+        el('p', null, el('strong', null, t.name), ' — ', info.text),
+        el('p', { class: 'tg-help-src' }, 'Grup ', el('code', null, t.group), ': ', info.group, '.'),
+        info.specific ? null : el('p', { class: 'tg-help-src' }, 'Penjelasan umum; belum ada penjelasan khusus untuk tag ini.'));
       const row = el('div', { class: 'tg-row' },
-        el('div', { class: 'tg-k' }, red.has(t.key) ? el('span', { class: 'pdot', dataset: { level: 'red' }, title: 'Data sensitif' }) : null, el('span', { class: 'tg-name' }, t.name), el('span', { class: 'tg-g' }, t.group)),
-        val);
+        el('div', { class: 'tg-k' }, red.has(t.key) ? el('span', { class: 'pdot', dataset: { level: 'red' }, title: 'Data sensitif' }) : null, el('span', { class: 'tg-name' }, t.name), helpToggle(`Apa arti ${t.name}?`, help), el('span', { class: 'tg-g' }, t.group)),
+        val, help);
       if (long) {
         let open = false;
         const toggle = el('button', { class: 'link', type: 'button' }, 'tampilkan semua');
@@ -506,9 +530,13 @@ function tokenize(cmd) {
 }
 
 function codeBlock(label, cmd, note) {
+  const help = el('dl', { class: 'code-help' },
+    explainCommand(cmd).map((p) => el('div', { class: 'code-help-row' }, el('dt', null, el('code', null, p.part)), el('dd', null, p.text))));
   return el('div', { class: 'code' },
-    el('div', { class: 'code-head' }, el('span', null, label), copyBtn('Salin', cmd, { cls: 'btn-ghost', ico: false })),
+    el('div', { class: 'code-head' }, el('span', null, label),
+      el('div', { class: 'code-actions' }, helpToggle(`Jelaskan perintah: ${label}`, help, 'q-btn q-dark'), copyBtn('Salin', cmd, { cls: 'btn-ghost', ico: false }))),
     el('pre', null, el('code', null, tokenize(cmd))),
+    help,
     note ? el('div', { class: 'code-note' }, note) : null);
 }
 
