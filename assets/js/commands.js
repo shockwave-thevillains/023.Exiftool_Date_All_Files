@@ -1,9 +1,5 @@
 // Pembuat perintah ExifTool manual yang disesuaikan dengan file yang sedang dibuka.
 
-// Opsi dasar untuk semua perintah baca, agar hasilnya seragam dengan halaman ini:
-//   -a  tampilkan tag kembar, -G1 tampilkan nama grup (mis. [PDF]), -s nama tag pendek.
-export const BASE = '-a -G1 -s';
-
 // Karakter kontrol (termasuk baris baru) bisa memecah perintah saat ditempel ke terminal.
 const CONTROL = /[\u0000-\u001f\u007f-\u009f\u2028\u2029]/g;
 
@@ -44,12 +40,12 @@ export function buildCommands({ name, kind, hasGps }) {
 
   const date = isPhoto
     ? [
-        { label: 'Tanggal foto diambil', cmd: `exiftool ${BASE} -DateTimeOriginal -OffsetTimeOriginal -CreateDate -ModifyDate ${F}`, note: 'DateTimeOriginal adalah saat shutter ditekan; OffsetTime* berisi zona waktunya.' },
-        { label: 'Semua tag tanggal & waktu', cmd: `exiftool ${BASE} -time:all ${F}` },
+        { label: 'Tanggal foto diambil', cmd: `exiftool -s -DateTimeOriginal -OffsetTimeOriginal -CreateDate -ModifyDate ${F}`, note: 'DateTimeOriginal adalah saat shutter ditekan; OffsetTime* berisi zona waktunya.' },
+        { label: 'Semua tag tanggal & waktu', cmd: `exiftool -time:all -a -G1 -s ${F}` },
       ]
     : [
-        { label: 'Tanggal dibuat & diubah', cmd: `exiftool ${BASE} -CreateDate -ModifyDate -Creator -Author -Producer ${F}`, note: 'Untuk PDF/Office, CreateDate & ModifyDate ditulis oleh aplikasi pembuatnya.' },
-        { label: 'Semua tag tanggal & waktu', cmd: `exiftool ${BASE} -time:all ${F}` },
+        { label: 'Tanggal dibuat & diubah', cmd: `exiftool -s -CreateDate -ModifyDate -Creator -Author -Producer ${F}`, note: 'Untuk PDF/Office, CreateDate & ModifyDate ditulis oleh aplikasi pembuatnya.' },
+        { label: 'Semua tag tanggal & waktu', cmd: `exiftool -time:all -a -G1 -s ${F}` },
       ];
 
   return [
@@ -57,39 +53,39 @@ export function buildCommands({ name, kind, hasGps }) {
       id: 'date', title: 'Tanggal', blurb: 'Periksa kapan file dibuat atau diambil.',
       commands: [
         ...date,
-        { label: 'Tanggal sistem berkas (bukan metadata)', cmd: `exiftool ${BASE} -FileModifyDate -FileCreateDate ${F}`, note: 'Nilai ini berubah saat file disalin/diunduh, jadi kurang dapat diandalkan.' },
+        { label: 'Tanggal sistem berkas (bukan metadata)', cmd: `exiftool -s -FileModifyDate -FileCreateDate ${F}`, note: 'Nilai ini berubah saat file disalin/diunduh, jadi kurang dapat diandalkan.' },
       ],
     },
     {
       id: 'device', title: 'Perangkat & aplikasi', blurb: 'Siapa/apa yang membuat file ini.',
       commands: [
-        { label: 'Perangkat pemotret', cmd: `exiftool ${BASE} -Make -Model -LensModel -Software -SerialNumber ${F}` },
-        { label: 'Penulis & aplikasi (dokumen)', cmd: `exiftool ${BASE} -Author -Creator -LastModifiedBy -Company -Application -Producer -Software ${F}` },
+        { label: 'Perangkat pemotret', cmd: `exiftool -s -Make -Model -LensModel -Software -SerialNumber ${F}` },
+        { label: 'Penulis & aplikasi (dokumen)', cmd: `exiftool -s -Author -Creator -LastModifiedBy -Company -Application -Producer -Software ${F}` },
       ],
     },
     {
       id: 'all', title: 'Semua metadata', blurb: 'Tampilkan semuanya, dikelompokkan seperti di tab “Semua tag”.',
       commands: [
-        { label: 'Semua tag + nama grup', cmd: `exiftool ${BASE} ${F}`, note: 'Perintah yang setara dengan hasil di halaman ini.' },
-        { label: 'Termasuk tag tak dikenal', cmd: `exiftool ${BASE} -u ${F}`, note: '-u menyertakan tag tak dikenal (MakerNotes, dll.).' },
-        { label: 'Termasuk data tersembunyi/tertanam', cmd: `exiftool ${BASE} -u -ee3 ${F}`, note: '-ee mengekstrak metadata dari dokumen/video tertanam (mis. frame GPS).' },
+        { label: 'Semua tag + nama grup', cmd: `exiftool -a -G1 -s ${F}`, note: 'Perintah yang setara dengan hasil di halaman ini.' },
+        { label: 'Dikelompokkan per blok', cmd: `exiftool -a -u -g1 ${F}`, note: '-u menyertakan tag tak dikenal (MakerNotes, dll.).' },
+        { label: 'Termasuk data tersembunyi/tertanam', cmd: `exiftool -a -u -ee3 -G1 -s ${F}`, note: '-ee mengekstrak metadata dari dokumen/video tertanam (mis. frame GPS).' },
       ],
     },
     {
       id: 'gps', title: 'Lokasi (GPS)', blurb: hasGps ? 'File ini membawa koordinat GPS.' : 'Cek apakah ada koordinat tersimpan.',
       commands: [
-        { label: 'Semua tag GPS', cmd: `exiftool ${BASE} -gps:all ${F}` },
-        { label: 'Koordinat desimal', cmd: `exiftool ${BASE} -n -GPSLatitude -GPSLongitude -GPSAltitude ${F}`, note: '-n memberi angka mentah (lintang negatif = selatan, bujur negatif = barat).' },
-        { label: 'Format siap tempel ke peta', cmd: `exiftool ${BASE} -c "%.6f" -GPSPosition ${F}` },
+        { label: 'Semua tag GPS', cmd: `exiftool -gps:all -a -G1 -s ${F}` },
+        { label: 'Koordinat desimal', cmd: `exiftool -n -GPSLatitude -GPSLongitude -GPSAltitude ${F}`, note: '-n memberi angka mentah (lintang negatif = selatan, bujur negatif = barat).' },
+        { label: 'Format siap tempel ke peta', cmd: `exiftool -c "%.6f" -GPSPosition ${F}` },
       ],
     },
     {
       id: 'export', title: 'Ekspor & banyak file', blurb: 'Untuk satu folder penuh.',
       commands: [
-        { label: 'JSON satu file', cmd: `exiftool ${BASE} -json ${F} > metadata.json`, note: 'Sama dengan isi tab JSON di halaman ini.' },
-        { label: 'CSV semua file di folder (rekursif)', cmd: `exiftool ${BASE} -csv -r -DateTimeOriginal -CreateDate -ModifyDate -Make -Model -Author -Software . > hasil.csv` },
-        { label: `Hanya file .${guessExt} di folder ini`, cmd: `exiftool ${BASE} -ext ${guessExt} -DateTimeOriginal -CreateDate -r .` },
-        { label: 'Tabel ringkas (tab-separated)', cmd: `exiftool ${BASE} -T -FileName -DateTimeOriginal -CreateDate -Model -r .`, note: 'Baris pertama berisi nama grup tiap kolom (efek -G1).' },
+        { label: 'JSON satu file', cmd: `exiftool -json -G1 ${F} > metadata.json` },
+        { label: 'CSV semua file di folder (rekursif)', cmd: `exiftool -csv -r -DateTimeOriginal -CreateDate -ModifyDate -Make -Model -Author -Software . > hasil.csv` },
+        { label: `Hanya file .${guessExt} di folder ini`, cmd: `exiftool -s -ext ${guessExt} -DateTimeOriginal -CreateDate -r .` },
+        { label: 'Tabel ringkas (tab-separated)', cmd: `exiftool -T -FileName -DateTimeOriginal -CreateDate -Model -r .` },
       ],
     },
     {
@@ -122,5 +118,5 @@ export function buildCommands({ name, kind, hasGps }) {
 
 /** Perintah setara dengan yang dijalankan halaman ini. */
 export function pageCommand(name) {
-  return `exiftool ${BASE} ${fileArg(name || 'file')}`;
+  return `exiftool -a -G1 -s ${fileArg(name || 'file')}`;
 }
