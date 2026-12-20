@@ -81,6 +81,11 @@
 
       <!-- Ruang kerja -->
       <section id="workspace" class="workspace" hidden>
+        <div class="side">
+          <div class="scan-card card" aria-hidden="true">
+            <img src="assets/img/detective-scan.svg" alt="" width="300" height="172">
+            <p class="scan-cap"><span class="scan-dot"></span>Detektif sedang memeriksa berkas…</p>
+          </div>
         <aside class="files card">
           <div class="files-head">
             <h2>Berkas <span id="file-count" class="pill">0</span></h2>
@@ -94,6 +99,7 @@
             <button class="btn btn-sm btn-danger" type="button" data-action="clear">Hapus semua</button>
           </div>
         </aside>
+        </div>
         <div id="result" class="result"></div>
       </section>
 

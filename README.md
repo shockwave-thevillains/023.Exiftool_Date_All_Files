@@ -77,6 +77,9 @@ lalu tempel hasilnya ke `PASSWORD_SHA256` di `assets/js/config.js`.
 index.html              halaman (gerbang sandi + aplikasi)
 assets/style.css        gaya (soft neo-brutalism: garis tinta, bayangan keras, aksen lime + merah/kuning/hijau)
 assets/img/detective.svg ilustrasi detektif (SVG buatan sendiri, beranimasi ringan)
+assets/img/detective-scan.svg animasi detektif memeriksa berkas di ban berjalan (sidebar, loop)
+assets/js/tag-help.js   penjelasan arti tag metadata (tombol ? di tab Semua tag)
+assets/js/cmd-help.js   penjelasan setiap bagian perintah ExifTool (tombol ? di tab Perintah)
 assets/fonts/           Geist & Geist Mono (woff2, di-host sendiri; lisensi OFL.txt)
 assets/js/app.js        UI
 assets/js/engine.js     ExifTool WASM + pembaca ZIP/Office + antrean
