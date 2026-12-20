@@ -559,7 +559,7 @@ function commandsPanel(f) {
 function jsonPanel(f) {
   const text = JSON.stringify(f.json, null, 2);
   return [
-    el('div', { class: 'toolbar' }, el('span', { class: 'muted grow' }, `${f.tags.length} tag · keluaran mentah ExifTool (-a -G1 -s -json)`),
+    el('div', { class: 'toolbar' }, el('span', { class: 'muted grow' }, `${f.tags.length} tag · keluaran mentah ExifTool (-json -G1 -a -s)`),
       copyBtn('Salin JSON', text), el('button', { class: 'btn', type: 'button', onClick: () => download(`${f.name}.metadata.json`, 'application/json', text) }, icon('download', 15), el('span', null, 'Unduh'))),
     el('div', { class: 'code' }, el('pre', { class: 'json' }, el('code', null, text))),
   ];
