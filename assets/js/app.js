@@ -318,8 +318,8 @@ function renderResult() {
 
 // ---------------------------------------------------------------- tab: ringkasan
 const HERO = {
-  taken: { label: 'Diambil', blurb: 'Kamera atau ponsel menulis tanggal ini saat foto/video direkam. Nilainya tetap sama ketika file disalin, diunduh, atau diganti nama.' },
-  created: { label: 'Dibuat', blurb: 'Tanggal ini ditulis oleh aplikasi yang membuat file, bukan oleh sistem operasi. Nilainya tetap sama ketika file disalin atau diganti nama.' },
+  taken: { label: 'Tanggal Foto/Video Diambil', blurb: 'Kamera atau ponsel menulis tanggal ini saat foto/video direkam. Nilainya tetap sama ketika file disalin, diunduh, atau diganti nama.' },
+  created: { label: 'Tanggal Data Dibuat', blurb: 'Tanggal ini ditulis oleh aplikasi yang membuat file, bukan oleh sistem operasi. Nilainya tetap sama ketika file disalin atau diganti nama.' },
 };
 
 function heroCard(f) {
@@ -327,13 +327,13 @@ function heroCard(f) {
   const m = a.main;
   if (!m) {
     return el('section', { class: 'hero-card tone-yellow' },
-      el('span', { class: 'eyebrow' }, 'Tidak ditemukan'),
+      el('span', { class: 'eyebrow' }, 'Tanggal Tidak Ditemukan'),
       el('h3', null, 'Tidak ada tanggal di metadata'),
       el('p', null, 'File ini tidak membawa tanggal pembuatan. Jenis file tertentu (mis. teks, CSV, atau gambar hasil ekspor/tangkapan layar) memang tidak menyimpannya.'));
   }
   if (m.kind === 'system') {
     return el('section', { class: 'hero-card tone-yellow' },
-      el('span', { class: 'eyebrow' }, 'Hanya waktu sistem'),
+      el('span', { class: 'eyebrow' }, 'Waktu Modifikasi di Perangkat'),
       el('h3', null, formatDate(m.parsed)),
       el('p', null, 'Tidak ada tanggal di dalam metadata. Satu-satunya petunjuk adalah waktu modifikasi berkas di perangkat Anda — nilai ini berubah saat file disalin, diunduh, atau disimpan ulang, jadi jangan dianggap sebagai tanggal pembuatan.'));
   }
@@ -396,7 +396,7 @@ function privacyPanel(f) {
   p.items.forEach((i) => counts[i.level]++);
   return [
     el('section', { class: `hero-card compact tone-${p.level === 'green' ? 'green' : p.level}` },
-      el('span', { class: 'eyebrow' }, 'Laporan privasi'),
+      el('span', { class: 'eyebrow' }, 'Laporan Privasi'),
       el('h3', null, title),
       el('p', null, sub),
       p.items.length ? el('div', { class: 'chips' },
@@ -468,7 +468,7 @@ function locationPanel(f) {
   const g = f.analysis.gps;
   if (!g) {
     return el('section', { class: 'hero-card tone-green compact' },
-      el('span', { class: 'eyebrow' }, 'Lokasi'),
+      el('span', { class: 'eyebrow' }, 'Data Lokasi'),
       el('h3', null, 'Tidak ada koordinat GPS'),
       el('p', null, 'File ini tidak menyimpan lokasi. Foto dari ponsel dengan “Tag lokasi” aktif biasanya menyimpannya.'));
   }
@@ -476,7 +476,7 @@ function locationPanel(f) {
   const extra = [['Format derajat', g.dms], g.alt && ['Ketinggian', g.alt], g.direction && ['Arah kamera', `${g.direction}°`], g.utc && ['Waktu GPS (UTC)', g.utc]].filter(Boolean);
   return [
     el('section', { class: 'hero-card tone-red' },
-      el('span', { class: 'eyebrow' }, 'Koordinat tersimpan'),
+      el('span', { class: 'eyebrow' }, 'Koordinat Lokasi Tersimpan'),
       el('h3', null, coord),
       el('p', null, 'Titik ini menunjukkan di mana file dibuat. Tidak ada peta yang dimuat dari internet — hanya tautan yang Anda klik sendiri.')),
     el('div', { class: 'card kv' }, extra.map(([k, v]) => el('div', { class: 'kv-row' }, el('div', { class: 'kv-k' }, k), el('div', { class: 'kv-v' }, v)))),
@@ -517,7 +517,7 @@ function commandsPanel(f) {
   const sections = buildCommands({ name: f.name, kind: a.kind.kind, hasGps: !!a.gps });
   return [
     el('section', { class: 'hero-card tone-yellow compact' },
-      el('span', { class: 'eyebrow' }, 'ExifTool di terminal'),
+      el('span', { class: 'eyebrow' }, 'Perintah ExifTool'),
       el('h3', null, 'Perintah yang setara dengan halaman ini'),
       el('p', null, 'Halaman ini menjalankan ExifTool asli (versi WebAssembly). Salin perintah berikut untuk hasil yang sama di komputer Anda.'),
       codeBlock('Semua metadata', pageCommand(f.name))),

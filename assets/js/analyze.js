@@ -371,7 +371,7 @@ export function analyze(name, tags, zip, { lookupDevice = null } = {}) {
 export function summaryText(name, a) {
   const lines = [`Berkas: ${name}`];
   if (a.main) {
-    const label = a.main.kind === 'taken' ? 'Diambil' : a.main.kind === 'created' ? 'Dibuat' : 'Waktu modifikasi sistem';
+    const label = a.main.kind === 'taken' ? 'Tanggal foto/video diambil' : a.main.kind === 'created' ? 'Tanggal data dibuat' : 'Waktu modifikasi di perangkat';
     lines.push(`${label}: ${formatDate(a.main.parsed)} (${a.main.tag.key})`);
   } else lines.push('Tanggal: tidak ditemukan di metadata');
   for (const r of a.rows) if (r.label !== 'Format') lines.push(`${r.label}: ${r.value}${r.sub ? ` (${r.sub})` : ''}`);
