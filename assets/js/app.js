@@ -548,7 +548,6 @@ function commandsPanel(f) {
       el('span', { class: 'eyebrow' }, 'Perintah ExifTool'),
       el('h3', null, 'Perintah yang setara dengan halaman ini'),
       el('p', null, 'Halaman ini menjalankan ExifTool asli (versi WebAssembly). Salin perintah berikut untuk hasil yang sama di komputer Anda.'),
-      el('p', { class: 'muted' }, 'Semua perintah baca memakai opsi dasar yang sama: ', el('code', null, '-a'), ' tampilkan tag kembar, ', el('code', null, '-G1'), ' tampilkan nama grup (mis. [PDF]), ', el('code', null, '-s'), ' nama tag pendek. Urutan opsi tidak berpengaruh.'),
       codeBlock('Semua metadata', pageCommand(f.name))),
     ...sections.map((s) => el('section', { class: 'cmd-section' },
       el('h4', null, s.title, el('span', null, s.blurb)),
