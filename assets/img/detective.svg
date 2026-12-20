@@ -7,7 +7,7 @@
     .float2 { animation: float 6s ease-in-out -2s infinite; }
     .float3 { animation: float 4.4s ease-in-out -1s infinite; }
     .scan { animation: scan 2.6s ease-in-out infinite; }
-    @keyframes bob { 0%,100% { transform: translate(0,0) rotate(0deg); } 50% { transform: translate(-3px,-5px) rotate(-3deg); } }
+    @keyframes bob { 0%,100% { transform: translate(0,0); } 50% { transform: translate(-2px,-5px); } }
     @keyframes blink { 0%,92%,100% { transform: scaleY(1); } 95% { transform: scaleY(.1); } }
     @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
     @keyframes scan { 0%,100% { transform: translateY(0); opacity: .9; } 50% { transform: translateY(16px); opacity: .4; } }
@@ -25,7 +25,7 @@
 
   <!-- stiker: foto -->
   <g class="float1">
-    <g transform="rotate(-12 70 92)">
+    <g>
       <rect x="30" y="58" width="82" height="68" rx="10" fill="#10231d"/>
       <rect x="24" y="52" width="82" height="68" rx="10" fill="#fff" stroke="#10231d" stroke-width="3.5"/>
       <rect x="32" y="60" width="66" height="44" rx="5" fill="#cfeee0" stroke="#10231d" stroke-width="2.5"/>
@@ -37,7 +37,7 @@
 
   <!-- stiker: dokumen -->
   <g class="float2">
-    <g transform="rotate(9 296 70)">
+    <g>
       <path d="M272 34 h36 l14 14 v56 h-50 z" fill="#10231d" transform="translate(6 6)"/>
       <path d="M272 34 h36 l14 14 v56 h-50 z" fill="#fff" stroke="#10231d" stroke-width="3.5" stroke-linejoin="round"/>
       <path d="M308 34 v14 h14" fill="#fff7e6" stroke="#10231d" stroke-width="3" stroke-linejoin="round"/>
@@ -115,7 +115,7 @@
 
   <!-- stiker: label EXIF -->
   <g class="float2">
-    <g transform="rotate(-8 64 236)">
+    <g>
       <rect x="30" y="220" width="78" height="34" rx="17" fill="#d7f34a" transform="translate(5 5)" stroke="#10231d" stroke-width="3"/>
       <rect x="30" y="220" width="78" height="34" rx="17" fill="#10231d"/>
       <text x="69" y="243" text-anchor="middle" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="17" font-weight="800" fill="#d7f34a" letter-spacing="2">EXIF</text>
