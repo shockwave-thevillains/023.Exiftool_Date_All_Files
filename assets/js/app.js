@@ -520,6 +520,7 @@ function commandsPanel(f) {
       el('span', { class: 'eyebrow' }, 'Perintah ExifTool'),
       el('h3', null, 'Perintah yang setara dengan halaman ini'),
       el('p', null, 'Halaman ini menjalankan ExifTool asli (versi WebAssembly). Salin perintah berikut untuk hasil yang sama di komputer Anda.'),
+      el('p', { class: 'muted' }, 'Semua perintah baca memakai opsi dasar yang sama: ', el('code', null, '-a'), ' tampilkan tag kembar, ', el('code', null, '-G1'), ' tampilkan nama grup (mis. [PDF]), ', el('code', null, '-s'), ' nama tag pendek. Urutan opsi tidak berpengaruh.'),
       codeBlock('Semua metadata', pageCommand(f.name))),
     ...sections.map((s) => el('section', { class: 'cmd-section' },
       el('h4', null, s.title, el('span', null, s.blurb)),
@@ -531,7 +532,7 @@ function commandsPanel(f) {
 function jsonPanel(f) {
   const text = JSON.stringify(f.json, null, 2);
   return [
-    el('div', { class: 'toolbar' }, el('span', { class: 'muted grow' }, `${f.tags.length} tag · keluaran mentah ExifTool (-json -G1 -a -s)`),
+    el('div', { class: 'toolbar' }, el('span', { class: 'muted grow' }, `${f.tags.length} tag · keluaran mentah ExifTool (-a -G1 -s -json)`),
       copyBtn('Salin JSON', text), el('button', { class: 'btn', type: 'button', onClick: () => download(`${f.name}.metadata.json`, 'application/json', text) }, icon('download', 15), el('span', null, 'Unduh'))),
     el('div', { class: 'code' }, el('pre', { class: 'json' }, el('code', null, text))),
   ];
